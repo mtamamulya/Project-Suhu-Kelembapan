@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Suhu & Kelembapan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+</head>
+<body>
+  <main class="layout">
+    <section class="hero card">
+      <div class="hero__heading">
+        <p class="eyebrow">ESP32 Indoor Monitor</p>
+        <h1>Pemantauan Suhu & Kelembapan</h1>
+        <p id="lastUpdated" class="muted">Menunggu data sensor...</p>
+      </div>
+      <div id="statusBadge" class="status status--cold">Dingin</div>
+    </section>
+
+    <section class="top-grid">
+      <article class="card gauge-card">
+        <canvas id="tempGauge" width="240" height="140" aria-label="Gauge suhu"></canvas>
+        <div class="metric"><span id="tempValue">--</span><small>°C</small></div>
+        <p>Suhu Indoor</p>
+      </article>
+      <article class="card gauge-card">
+        <canvas id="humidityGauge" width="240" height="140" aria-label="Gauge kelembapan"></canvas>
+        <div class="metric"><span id="humidityValue">--</span><small>%</small></div>
+        <p>Kelembapan</p>
+      </article>
+      <article class="card compare-card">
+        <p class="eyebrow">Semarang Outdoor</p>
+        <div class="compare-row"><span>Indoor</span><strong id="indoorTemp">-- °C</strong></div>
+        <div class="compare-row"><span>Outdoor</span><strong id="outdoorTemp">-- °C</strong></div>
+        <div class="delta" id="deltaTemp">ΔT -- °C</div>
+        <p id="outdoorDesc" class="muted">Memuat cuaca...</p>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <section class="card chart-card">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">History</p>
+            <h2>Grafik Suhu & Kelembapan</h2>
+          </div>
+          <div class="controls">
+            <select id="rangeSelect" aria-label="Pilih rentang data">
+              <option value="live">Live</option>
+              <option value="1h">1 Jam</option>
+              <option value="3h">3 Jam</option>
+              <option value="12h">12 Jam</option>
+              <option value="24h">24 Jam</option>
+            </select>
+            <button id="exportCsv" type="button">Export CSV</button>
+            <button id="exportPdf" type="button">Export PDF</button>
+          </div>
+        </div>
+        <canvas id="historyChart" height="130"></canvas>
+        <div class="stats-grid">
+          <div><span>Min</span><strong id="statMin">--</strong></div>
+          <div><span>Max</span><strong id="statMax">--</strong></div>
+          <div><span>Avg</span><strong id="statAvg">--</strong></div>
+          <div><span>Total Data</span><strong id="statTotal">0</strong></div>
+        </div>
+      </section>
+
+      <aside class="card chat-card">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">AI Assistant</p>
+            <h2>Analisis Gemini</h2>
+          </div>
+        </div>
+        <div id="chatLog" class="chat-log" aria-live="polite">
+          <div class="bubble bot">Tanyakan tren, anomali, atau perbandingan indoor vs outdoor.</div>
+        </div>
+        <form id="chatForm" class="chat-form">
+          <button id="micButton" class="icon-button" type="button" title="Speech to text">🎙️</button>
+          <input id="chatInput" type="text" placeholder="Contoh: Apakah suhu hari ini anomali?" autocomplete="off">
+          <button type="submit">Kirim</button>
+        </form>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
